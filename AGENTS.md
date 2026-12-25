@@ -115,7 +115,7 @@ module.exports = async (jobRequest, context) => {
     const params = jobRequest.getAllJobParams() || {}; // the values are text
     const app = await zcAuth.init(context, { scope: 'admin' }); // context, not req
     const datastore = new Datastore(app);
-    // Stop yourself in time: Number(context.getRemainingExecutionTimeMs()) is what is left of 15 minutes.
+    // Stop yourself in time: Number(context.getRemainingExecutionTimeMs()) is what is left of 15 minutes (the default).
     context.closeWithSuccess();
   } catch (err) {
     console.error('Job failed', err && err.code, err && err.message);

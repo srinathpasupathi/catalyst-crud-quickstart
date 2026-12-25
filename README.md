@@ -62,7 +62,7 @@ The quickest way is to open the folder in a coding agent and paste the prompt fr
    cp functions/products_api/catalyst-config.example.json functions/products_api/catalyst-config.json
    ```
 
-4. **Install, link and deploy.** The packages are uploaded with the function, so install them first. `init` keeps the functions listed in `catalyst.json`. The deploy prints the function URL. If it stops with "socket hang up", run it again.
+4. **Install, link and deploy.** The packages are uploaded with the function, so install them first. `init` keeps the functions listed in `catalyst.json`. The deploy prints the function URL. If it stops with "socket hang up", run it again. The project ID is in the [General settings](https://docs.catalyst.zoho.com/en/getting-started/set-up-a-catalyst-project/general-settings/) of your project, and the org ID is part of the [console URL](https://docs.catalyst.zoho.com/en/getting-started/catalyst-organizations/).
 
    ```bash
    npm run setup
