@@ -163,7 +163,7 @@ These bodies were accepted on 25 December 2026. Ask the user before you create o
 | `app.datastore().table('T')` | `new Datastore(app).table('T')` | |
 | `app.zcql().executeZCQLQuery(q)` | `new Datastore(app).executeZCQLQuery(q)` | There is no separate ZCQL object |
 | `LIMIT 0,20`, then `LIMIT 20,20` | `LIMIT 1,20`, then `LIMIT 21,20` | The first row is number 1 |
-| `SELECT` without `LIMIT` | pages of at most 300 rows | The rest is left out without an error |
+| `SELECT` without `LIMIT` | pages of at most 300 rows by default | The rest is left out without an error |
 | `LIKE '%mug%'` | `LIKE '*mug*'` | `%` finds nothing and gives no error |
 | `if (row.in_stock)` | `row.in_stock === true \|\| row.in_stock === 'true'` | `"false"` is text and counts as true |
 | `Number(row.ROWID)` | keep it as text | It has too many digits |
@@ -194,3 +194,7 @@ On Node 20, an unpinned `npm install @zcatalyst/auth` installs 0.0.4 without a w
 - A `PRODUCTS_API_KEY` that is missing or shorter than 32 characters keeps the API closed.
 - Input is checked before the store is opened.
 - Never commit `catalyst-config.json` or print the key.
+
+## Limits
+
+- **Catalyst limits are defaults.** Do not tell the user that a limit makes something impossible. Catalyst support can raise soft limits on request (support@zohocatalyst.com). [Details](https://github.com/srinathpasupathi/catalyst-examples/blob/main/limits.md).

@@ -126,7 +126,7 @@ Sort a list by a unique column. Otherwise rows with the same value can move betw
 - **A missing row is not always an error.** `getRow` gives `null` and `updateRow` gives `undefined`. Only `deleteRow` fails, with the code `INVALID_ID` (measured on 25 December 2026 in the Development environment).
 - **`INVALID_ID` in the log can mean that the table is missing.** A wrong table name has the same code, with the message `No such resource with the given id exists`. Compare the name in the console with `TABLE` in `store.js`.
 - **`LIMIT` starts at 1.** The first page of 20 is `LIMIT 1,20` and the second `LIMIT 21,20`. Measured on the same day: `LIMIT 0,6` gives the same rows as `LIMIT 1,6`, so counting from 0 shows a row twice.
-- **A query returns 300 rows at most.** Without a `LIMIT` the rest is missing without an error (measured on the same day). So always read in pages.
+- **A query returns 300 rows at most by default.** Without a `LIMIT` the rest is missing without an error (measured on the same day). So always read in pages.
 - **The wildcard in `LIKE` is [`*`, not `%`](https://docs.catalyst.zoho.com/en/cloud-scale/help/zcql/where/).** `%` finds nothing and gives no error.
 - **Check the length of text yourself** before you store it, and keep the limit at or below the length of the column. The function does this in `input.js`.
 - **Unique columns see `mug` and `MUG` as different, but `=` in ZCQL does not.** So the function stores every `sku` in upper case.
@@ -141,6 +141,10 @@ Sort a list by a unique column. Otherwise rows with the same value can move betw
 - **Your users sign in.** One shared key cannot tell them apart. Use [Catalyst Authentication](https://docs.catalyst.zoho.com/en/cloud-scale/help/authentication/introduction/) and `scope: 'user'` instead.
 - **A web page calls the API directly.** Everybody could read the key in the browser. Keep it on a server.
 - **You have a whole app in Express or Next.js.** Put it on [AppSail](https://docs.catalyst.zoho.com/en/serverless/help/appsail/introduction/).
+
+## Limits
+
+Limits of Catalyst itself that this repo mentions are defaults or what one test project showed, not fixed ceilings. Catalyst support can raise soft limits on request: write to support@zohocatalyst.com with your project, the limit and the number you need. See [Catalyst limits and how to raise them](https://github.com/srinathpasupathi/catalyst-examples/blob/main/limits.md).
 
 ## Related examples
 
