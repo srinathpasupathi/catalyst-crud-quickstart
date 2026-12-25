@@ -100,6 +100,58 @@ catalyst deploy --only functions:products_api
 
 The deploy prints the URL. Routes follow directly after it, as in `.../server/products_api/products`. Do not add `/execute`.
 
+If the deploy stops with `socket hang up`, run it again. With several functions, check each one: some can be deployed while another is not.
+
+## A scheduled job
+
+This repo has none. To add one, make a second function folder with its own `package.json` and add its name to `targets` in `catalyst.json`. In its `catalyst-config.json`, `type` is `job`.
+
+```js
+const { zcAuth } = require('@zcatalyst/auth');
+const { Datastore } = require('@zcatalyst/datastore');
+
+module.exports = async (jobRequest, context) => {
+  try {
+    const params = jobRequest.getAllJobParams() || {}; // the values are text
+    const app = await zcAuth.init(context, { scope: 'admin' }); // context, not req
+    const datastore = new Datastore(app);
+    // Stop yourself in time: Number(context.getRemainingExecutionTimeMs()) is what is left of 15 minutes.
+    context.closeWithSuccess();
+  } catch (err) {
+    console.error('Job failed', err && err.code, err && err.message);
+    context.closeWithFailure();
+  }
+};
+```
+
+A cron starts it through a job pool. Without a sign-in, its own URL answers 403. The user creates both in the console under Job Scheduling: a [job pool](https://docs.catalyst.zoho.com/en/job-scheduling/help/implementation/create-jobpool/) of type Function, with more memory than the function, and a [pre-defined cron](https://docs.catalyst.zoho.com/en/job-scheduling/help/implementation/submit-job-predefined-cron/) for that pool. Two runs can overlap, so a job must be safe to run twice.
+
+## If you have Catalyst tools (MCP)
+
+These bodies were accepted on 25 December 2026. Ask the user before you create or change anything.
+
+- **Columns**, all of one table in one call:
+
+  ```json
+  [
+    { "column_name": "sku", "data_type": "varchar", "max_length": 40, "is_mandatory": true, "is_unique": true },
+    { "column_name": "price_cents", "data_type": "bigint", "is_mandatory": true },
+    { "column_name": "in_stock", "data_type": "boolean", "is_mandatory": true }
+  ]
+  ```
+
+- **Clear the App User permissions** of a table: `{ "ROLE_ID_OF_APP_USER": [] }`. Read the permissions again afterwards and check that the list is empty.
+- **Job pool:** `{ "name": "nightly_pool", "type": "Function", "capacity": { "memory": 512 } }`
+- **Daily cron:**
+
+  ```json
+  {
+    "cron_name": "nightly", "cron_status": true, "cron_type": "Calendar",
+    "cron_detail": { "hour": 3, "minute": 0, "second": 0, "repetition_type": "daily", "timezone": "Asia/Kolkata" },
+    "job_meta": { "job_name": "nightly", "target_type": "Function", "target_name": "YOUR_JOB_FUNCTION", "jobpool_name": "nightly_pool", "job_config": { "number_of_retries": 0 } }
+  }
+  ```
+
 ## Mistakes from older Catalyst material
 
 | Do not write | Write | Why |
