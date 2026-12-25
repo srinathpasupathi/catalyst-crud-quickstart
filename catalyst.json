@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "targets": ["products_api"],
+    "ignore": [],
+    "source": "functions"
+  }
+}
